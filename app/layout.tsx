@@ -23,6 +23,9 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  alternates: {
+    canonical: siteUrl,
+  },
   title: {
     default: `${siteName} | Modern Contemporary Interior Design in Dhaka, Bangladesh`,
     template: `%s | ${siteName}`,

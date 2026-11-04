@@ -33,6 +33,17 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "aestheticinteriorbd.com",
+          },
+        ],
+        destination: "https://www.aestheticinteriorbd.com/:path*",
+        permanent: true,
+      },
+      {
         source: "/about-us",
         destination: "/about",
         permanent: true,
