@@ -1,127 +1,85 @@
-"use client"
-
-import { useEffect, useRef, useState } from "react"
-import { Home, Building2, Wrench, ArrowRight } from "lucide-react"
-import Image from "next/image"
+import { ArrowUpRight, Building2, Home, Ruler, Wrench } from "lucide-react"
 
 const services = [
   {
+    number: "01",
     icon: Home,
-    title: "Residential Interiors",
-    description: "Transform your home into a sanctuary that reflects your personality and lifestyle.",
-    image: "/modernDesign.avif",
+    title: "Residential interiors",
+    description:
+      "Homes planned around the way you live, with considered layouts, materials, lighting, and custom details.",
+    details: ["Space planning", "Custom furniture", "Turnkey execution"],
   },
   {
+    number: "02",
     icon: Building2,
-    title: "Commercial Interiors",
-    description: "Create inspiring workspaces that boost productivity and impress clients.",
-    image: "/Commercial/Commercial1.png",
+    title: "Commercial spaces",
+    description:
+      "Workplaces and hospitality spaces that express your brand while supporting the people who use them.",
+    details: ["Office interiors", "Retail and hospitality", "Workplace planning"],
   },
   {
+    number: "03",
     icon: Wrench,
-    title: "Renovation Projects",
-    description: "Breathe new life into existing spaces with our expert renovation services.",
-    image: "/Projects/Project2/05.jpg",
+    title: "Renovation & fit-out",
+    description:
+      "A clear path from existing space to finished interior, with design and execution coordinated by one team.",
+    details: ["Interior renovation", "Material coordination", "On-site delivery"],
   },
-  
 ]
 
 export function WhatWeDo() {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
-  const sectionRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const cards = entry.target.querySelectorAll(".service-card")
-            cards.forEach((card, index) => {
-              setTimeout(() => {
-                card.classList.add("animate-in", "fade-in", "slide-in-from-bottom-4")
-                card.classList.remove("opacity-0")
-              }, index * 100)
-            })
-          }
-        })
-      },
-      { threshold: 0.1 },
-    )
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current)
-    }
-
-    return () => observer.disconnect()
-  }, [])
-
   return (
-    <section className="py-24 bg-[#1a3a2f]">
+    <section className="overflow-hidden bg-[#1a3a2f] py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <span className="inline-block text-[#a57c00] text-sm tracking-[0.2em] uppercase font-medium mb-4">
-            Our Services
-          </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-light text-white mb-6 text-balance">What We Do</h2>
-          <p className="text-white/70 max-w-2xl mx-auto leading-relaxed text-pretty">
-            From concept to completion, we offer comprehensive interior design services to bring your vision to life.
+        <div className="grid gap-10 border-b border-white/15 pb-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
+          <div>
+            <span className="mb-4 inline-block text-sm font-medium uppercase tracking-[0.2em] text-[#c5a34a]">
+              What we do
+            </span>
+            <h2 className="font-serif text-3xl font-light leading-tight text-white sm:text-4xl lg:text-5xl">
+              Thoughtful spaces, <span className="text-[#c5a34a]">made real.</span>
+            </h2>
+          </div>
+          <p className="max-w-xl text-base leading-7 text-white/70 lg:justify-self-end">
+            From the first measured plan to the finishing details, our design and execution teams work together to make
+            every space useful, distinctive, and built to last.
           </p>
         </div>
 
-        {/* Services Grid */}
-        <div ref={sectionRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {services.map((service, index) => (
-            <div
-              key={service.title}
-              className="service-card opacity-0 group relative rounded-2xl overflow-hidden aspect-[4/3] cursor-pointer"
-              onMouseEnter={() => setHoveredIndex(index)}
-              onMouseLeave={() => setHoveredIndex(null)}
+        <div className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-white/15 bg-white/15 md:grid-cols-3">
+          {services.map((service) => (
+            <article
+              key={service.number}
+              className="group flex min-h-[350px] flex-col bg-[#1a3a2f] p-7 transition-colors duration-300 hover:bg-[#224638] sm:p-8"
             >
-              {/* Background Image */}
-              <Image
-                src={service.image || "/placeholder.svg"}
-                alt={`${service.title} interior design service preview`}
-                fill
-                sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-              />
-
-              {/* Overlay */}
-              <div
-                className={`absolute inset-0 transition-all duration-500 ${hoveredIndex === index
-                    ? "bg-[#1a3a2f]/90"
-                    : "bg-gradient-to-t from-[#1a3a2f]/80 via-transparent to-transparent"
-                  }`}
-              />
-
-              {/* Content */}
-              <div className="absolute inset-0 p-6 flex flex-col justify-end">
-                <div className={`transition-all duration-500 ${hoveredIndex === index ? "mb-0" : "mb-0"}`}>
-                  <div
-                    className={`w-12 h-12 rounded-xl bg-[#a57c00] flex items-center justify-center mb-4 transition-all duration-300 ${hoveredIndex === index ? "scale-110" : ""
-                      }`}
-                  >
-                    <service.icon className="w-5 h-5 text-white" />
-                  </div>
-                  <h3 className="text-xl font-serif font-light text-white mb-2">{service.title}</h3>
-                  <p
-                    className={`text-white/80 text-sm leading-relaxed transition-all duration-500 ${hoveredIndex === index ? "opacity-100 max-h-20" : "opacity-0 max-h-0 overflow-hidden"
-                      }`}
-                  >
-                    {service.description}
-                  </p>
-                  <div
-                    className={`flex items-center gap-2 text-[#a57c00] text-sm font-medium mt-3 transition-all duration-500 ${hoveredIndex === index ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-4"
-                      }`}
-                  >
-                    View More <ArrowRight className="w-4 h-4" />
-                  </div>
+              <div className="flex items-start justify-between">
+                <span className="font-serif text-sm tracking-[0.18em] text-[#c5a34a]">{service.number}</span>
+                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#c5a34a]/50 text-[#c5a34a] transition-colors group-hover:bg-[#c5a34a] group-hover:text-[#1a3a2f]">
+                  <service.icon aria-hidden="true" className="h-5 w-5" strokeWidth={1.5} />
                 </div>
               </div>
-            </div>
+              <div className="mt-12">
+                <h3 className="font-serif text-2xl font-light text-white sm:text-[1.7rem]">{service.title}</h3>
+                <p className="mt-4 text-sm leading-6 text-white/70">{service.description}</p>
+              </div>
+              <ul className="mt-auto flex flex-wrap gap-2 pt-8" aria-label={`${service.title} services`}>
+                {service.details.map((detail) => (
+                  <li key={detail} className="rounded-full border border-white/20 px-3 py-1.5 text-xs text-white/75">
+                    {detail}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-6 flex items-center justify-between border-t border-white/15 pt-4 text-xs uppercase tracking-[0.14em] text-[#c5a34a]">
+                <span>Design to delivery</span>
+                <ArrowUpRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+              </div>
+            </article>
           ))}
+        </div>
+
+        <div className="mt-6 flex items-center gap-3 text-xs uppercase tracking-[0.16em] text-white/45">
+          <Ruler aria-hidden="true" className="h-4 w-4 text-[#c5a34a]" />
+          <span>Residential · Commercial · Renovation</span>
         </div>
       </div>
     </section>
