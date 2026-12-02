@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { StagesIntro } from "@/components/website/how-we-work/stages-intro"
 import { InteractiveProcess } from "@/components/website/how-we-work/interactive-process"
-import { TeamSection } from "@/components/website/how-we-work/team-section"
 import { CtaSection } from "@/components/website/how-we-work/cta-section"
 import { HowWeWorkHero } from "@/components/website/how-we-work/hero-section"
 import { BreadcrumbJsonLd } from "@/components/website/seo/json-ld"
@@ -148,7 +147,6 @@ export default function HowWeWorkPage() {
       <HowWeWorkHero />
       <StagesIntro />
       <InteractiveProcess stages={stages} />
-      <TeamSection />
       <CtaSection />
     </main>
   )
