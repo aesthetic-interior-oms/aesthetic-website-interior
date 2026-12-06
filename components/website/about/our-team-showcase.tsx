@@ -17,20 +17,20 @@ interface OurTeamShowcaseProps {
 }
 
 const ALL_DEPARTMENT = "All"
+const CARDS_PER_ROW = 6
 
 export function OurTeamShowcase({ members }: OurTeamShowcaseProps) {
   const [selectedDept, setSelectedDept] = useState<string>(ALL_DEPARTMENT)
   const [activeMember, setActiveMember] = useState<WebsiteTeamMember | null>(null)
 
   const departments = useMemo(() => {
-    const unique = Array.from(
+    return Array.from(
       new Set(
         members
           .map((member) => member.specialty?.trim())
           .filter((dept): dept is string => Boolean(dept))
       )
     )
-    return unique
   }, [members])
 
   const filteredMembers = useMemo(() => {
@@ -39,21 +39,48 @@ export function OurTeamShowcase({ members }: OurTeamShowcaseProps) {
   }, [members, selectedDept])
 
   const rows = useMemo(() => {
-    if (filteredMembers.length <= 3) {
-      return [filteredMembers]
+    const chunked: WebsiteTeamMember[][] = []
+    for (let i = 0; i < filteredMembers.length; i += CARDS_PER_ROW) {
+      chunked.push(filteredMembers.slice(i, i + CARDS_PER_ROW))
     }
-    const result: WebsiteTeamMember[][] = []
-    if (filteredMembers.length <= 6) {
-      const mid = Math.ceil(filteredMembers.length / 2)
-      result.push(filteredMembers.slice(0, mid))
-      result.push(filteredMembers.slice(mid))
-      return result
-    }
-    for (let i = 0; i < filteredMembers.length; i += 3) {
-      result.push(filteredMembers.slice(i, i + 3))
-    }
-    return result
+    return chunked
   }, [filteredMembers])
+
+  const renderCard = (member: WebsiteTeamMember, keySuffix: string) => (
+    <article
+      key={`${member.id}-${keySuffix}`}
+      className="group w-[320px] sm:w-[380px] lg:w-[410px] shrink-0 rounded-full bg-white border border-[#e7e3d9] p-3 sm:p-3.5 pr-5 sm:pr-7 flex items-center justify-between gap-4 shadow-sm hover:shadow-md hover:border-[#a57c00]/45 transition-all duration-300"
+    >
+      <div className="flex items-center gap-4 sm:gap-5 min-w-0">
+        <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-2 border-[#f5f4f0] ring-1 ring-[#e7e3d9] shrink-0 bg-[#e9e6dd]">
+          <Image
+            src={member.image || "/placeholder.svg"}
+            alt={`${member.name}, ${member.role} at Aesthetic Interior Studio`}
+            fill
+            sizes="96px"
+            className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+          />
+        </div>
+        <div className="flex flex-col gap-1 min-w-0">
+          <h3 className="font-serif text-xl sm:text-2xl text-[#1a3a2f] truncate">
+            {member.name}
+          </h3>
+          <p className="text-sm sm:text-base text-[#6a6a6a] truncate">
+            {member.role}
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setActiveMember(member)}
+        aria-label={`View ${member.name} details`}
+        className="w-10 h-10 rounded-full bg-[#faf9f6] border border-[#e7e3d9] inline-flex items-center justify-center text-[#5c5c5c] hover:text-[#a57c00] hover:border-[#a57c00]/50 group-hover:text-[#a57c00] transition-colors duration-200 shrink-0"
+      >
+        <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+      </button>
+    </article>
+  )
 
   return (
     <section
@@ -123,57 +150,43 @@ export function OurTeamShowcase({ members }: OurTeamShowcaseProps) {
             </div>
           )}
         </header>
+      </div>
 
-        {/* Staggered Rows of Pill Team Cards */}
-        <div className="flex flex-col gap-6">
-          {rows.map((row, rowIndex) => {
-            const isOffsetLeft = rowIndex % 2 === 0
+      {/* Horizontal Ambient Marquee Rows (up to 6 cards per row) */}
+      <div className="mt-12 sm:mt-14 flex flex-col gap-6">
+        {rows.map((row, rowIndex) => {
+          const shouldAnimate = row.length >= 3
+          const isReverse = rowIndex % 2 === 1
+
+          if (!shouldAnimate) {
             return (
               <div
-                key={`row-${rowIndex}`}
-                className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 ${
-                  rows.length > 1 ? (isOffsetLeft ? "lg:pr-12" : "lg:pl-12") : ""
-                }`}
+                key={`static-row-${rowIndex}`}
+                className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-center gap-5 sm:gap-6"
               >
-                {row.map((member) => (
-                  <article
-                    key={member.id}
-                    className="group rounded-full bg-white border border-[#e7e3d9] p-2.5 pr-4 sm:pr-5 flex items-center justify-between gap-4 shadow-sm hover:shadow-md hover:border-[#a57c00]/40 transition-all duration-300"
-                  >
-                    <div className="flex items-center gap-4 min-w-0">
-                      <div className="relative w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full overflow-hidden border-2 border-[#f5f4f0] ring-1 ring-[#e7e3d9] shrink-0 bg-[#e9e6dd]">
-                        <Image
-                          src={member.image || "/placeholder.svg"}
-                          alt={`${member.name}, ${member.role} at Aesthetic Interior Studio`}
-                          fill
-                          sizes="72px"
-                          className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-0.5 min-w-0">
-                        <h3 className="font-serif text-lg sm:text-xl text-[#1a3a2f] truncate">
-                          {member.name}
-                        </h3>
-                        <p className="text-xs sm:text-sm text-[#6a6a6a] truncate">
-                          {member.role}
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setActiveMember(member)}
-                      aria-label={`View ${member.name} details`}
-                      className="w-9 h-9 rounded-full bg-[#faf9f6] border border-[#e7e3d9] inline-flex items-center justify-center text-[#5c5c5c] hover:text-[#a57c00] hover:border-[#a57c00]/50 group-hover:text-[#a57c00] transition-colors duration-200 shrink-0"
-                    >
-                      <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  </article>
-                ))}
+                {row.map((member) => renderCard(member, "static"))}
               </div>
             )
-          })}
-        </div>
+          }
+
+          return (
+            <div
+              key={`marquee-row-${rowIndex}-${selectedDept}`}
+              className="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]"
+            >
+              <div
+                className={`flex w-max gap-5 sm:gap-6 py-1 hover:[animation-play-state:paused] motion-reduce:animate-none ${
+                  isReverse
+                    ? "animate-[team-marquee-reverse_46s_linear_infinite]"
+                    : "animate-[team-marquee_46s_linear_infinite]"
+                }`}
+              >
+                {row.map((member) => renderCard(member, "a"))}
+                {row.map((member) => renderCard(member, "b"))}
+              </div>
+            </div>
+          )
+        })}
       </div>
 
       {/* Member Detail Modal */}
