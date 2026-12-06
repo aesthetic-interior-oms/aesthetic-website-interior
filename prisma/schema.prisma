@@ -37,3 +37,12 @@ model contact_leads {
   phone      String?
   message    String?
 }
+
+model Conveyance {
+  id             String   @id @default(cuid())
+  clientName     String
+  clientLocation String
+  bills          Json
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
