@@ -20,7 +20,7 @@ export default async function AdminPage() {
 
   if (!authenticated) {
     return (
-      <main className="min-h-screen bg-[#faf9f6] pt-24 pb-16">
+      <main className="min-h-screen bg-[#faf9f6] flex items-center justify-center py-12">
         <AdminLoginForm />
       </main>
     )
@@ -29,7 +29,7 @@ export default async function AdminPage() {
   const members = await getWebsiteTeamMembers({ includeDrafts: true })
 
   return (
-    <main className="min-h-screen bg-[#faf9f6] pt-20 pb-16">
+    <main className="min-h-screen bg-[#faf9f6] pb-16">
       <AdminDashboard initialMembers={members} />
     </main>
   )
