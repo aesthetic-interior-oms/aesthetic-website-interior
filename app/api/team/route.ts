@@ -74,7 +74,39 @@ export async function POST(request: Request) {
   const { name, role, image, specialty, quote, isPublished, sortOrder } = parsed.data
   const id = crypto.randomUUID()
 
+  const hasDatabaseUrl = Boolean(
+    process.env.DATABASE_URL ||
+      process.env.DIRECT_URL ||
+      process.env.POSTGRES_PRISMA_URL ||
+      process.env.POSTGRES_URL
+  )
+
+  if (!hasDatabaseUrl) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: 'DATABASE_URL is not configured in Vercel Environment Variables.',
+      },
+      { status: 500 }
+    )
+  }
+
   try {
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "WebsiteTeamMember" (
+        "id" TEXT NOT NULL PRIMARY KEY,
+        "name" TEXT NOT NULL,
+        "role" TEXT NOT NULL,
+        "image" TEXT NOT NULL,
+        "specialty" TEXT,
+        "quote" TEXT,
+        "isPublished" BOOLEAN NOT NULL DEFAULT true,
+        "sortOrder" INTEGER NOT NULL DEFAULT 0,
+        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )
+    `)
+
     const rows = await prisma.$queryRaw<
       Array<{
         id: string
@@ -119,8 +151,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, data: rows[0] }, { status: 201 })
   } catch (error) {
     console.error('Failed to create team member:', error)
+    const message = error instanceof Error ? error.message : 'Failed to save team member to database'
     return NextResponse.json(
-      { success: false, error: 'Failed to save team member to database' },
+      { success: false, error: message },
       { status: 500 }
     )
   }
