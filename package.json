@@ -5,7 +5,7 @@
   "packageManager": "npm@11.6.2",
   "scripts": {
     "build": "prisma generate && next build",
-    "vercel-build": "prisma generate && if [ \"$VERCEL_ENV\" = \"production\" ] && [ -n \"${DATABASE_URL:-${DIRECT_URL:-${POSTGRES_PRISMA_URL:-${POSTGRES_URL:-}}}}\" ]; then prisma migrate deploy; else echo \"Skipping prisma migrate deploy: no database URL set in build environment\"; fi && next build",
+    "vercel-build": "prisma generate && if [ \"$VERCEL_ENV\" = \"production\" ] && [ -n \"${DATABASE_URL:-${DIRECT_URL:-${POSTGRES_PRISMA_URL:-${POSTGRES_URL:-}}}}\" ]; then PRISMA_SCHEMA_DISABLE_ADVISORY_LOCK=1 prisma migrate deploy; else echo \"Skipping prisma migrate deploy: no database URL set in build environment\"; fi && next build",
     "dev": "next dev",
     "lint": "eslint .",
     "postinstall": "prisma generate",
