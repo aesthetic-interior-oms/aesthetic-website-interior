@@ -6,7 +6,7 @@ import { CeoVision } from "@/components/website/about/ceo-vision"
 import { OurPhilosophy } from "@/components/website/about/our-philosophy"
 import { OurStory } from "@/components/website/about/our-story"
 import { OurTeam } from "@/components/website/about/our-team"
-import { WhatWeDo } from "@/components/website/about/what-we-do"
+import { WhyChooseUs } from "@/components/website/about/why-choose-us"
 import { BreadcrumbJsonLd } from "@/components/website/seo/json-ld"
 
 export const dynamic = "force-dynamic"
@@ -41,7 +41,7 @@ export default function AboutPage() {
       <CeoVision />
       <OurPhilosophy />
       <OurStory />
-      <WhatWeDo />
+      <WhyChooseUs />
       <OurTeam />
       <AboutCTA />
     </main>
