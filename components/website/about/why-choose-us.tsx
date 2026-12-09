@@ -1,4 +1,8 @@
+"use client"
+
+import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
+import { motion, useInView } from "framer-motion"
 import { Award, Clock, Compass, Handshake, Leaf, Star } from "lucide-react"
 import { notoSerifBengali } from "@/lib/fonts"
 
@@ -17,7 +21,7 @@ const reasons = [
     iconColor: "text-[#1a3a2f]",
     title: "Client Partnership",
     description:
-      "আপনার চাহিদা, লাইফস্টাইল ও ভিশনকে সর্বোচ্চ গুরুত্ব দিয়ে প্রতিটি ডিজাইন পরিকল্পনা করা হয়।",
+      "আপনার চাহিদা, Lifestyle ও Vision কে সর্বোচ্চ গুরুত্ব দিয়ে প্রতিটি design পরিকল্পনা করা হয়।",
   },
   {
     icon: Leaf,
@@ -25,7 +29,7 @@ const reasons = [
     iconColor: "text-[#1a5c3a]",
     title: "Sustainable & Quality Craft",
     description:
-      "টেকসই, eco-conscious ও প্রিমিয়াম মেটেরিয়াল ব্যবহার করে দীর্ঘস্থায়ী এবং নান্দনিক পরিবেশ নিশ্চিত করি।",
+      "টেকসই, eco-conscious ও প্রিমিয়াম material ব্যবহার করে দীর্ঘস্থায়ী এবং নান্দনিক পরিবেশ নিশ্চিত করি।",
   },
   {
     icon: Clock,
@@ -44,17 +48,43 @@ const trustAvatars = [
   { src: "/user/User4.jpg", alt: "Client & studio partner 4" },
 ]
 
+function AnimatedCounter({ target }: { target: number }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const isInView = useInView(ref, { once: true, amount: 0.5 })
+  const [count, setCount] = useState(target)
+
+  useEffect(() => {
+    if (!isInView) return
+    let frameId = 0
+    const duration = 1100
+    const start = performance.now()
+    const tick = (now: number) => {
+      const elapsed = Math.min(1, (now - start) / duration)
+      const eased = 1 - Math.pow(1 - elapsed, 3)
+      setCount(Math.round(eased * target))
+      if (elapsed < 1) {
+        frameId = requestAnimationFrame(tick)
+      }
+    }
+    setCount(0)
+    frameId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frameId)
+  }, [isInView, target])
+
+  return <span ref={ref}>{count}+</span>
+}
+
 export function WhyChooseUs() {
   return (
     <section
       id="why-choose-us"
       aria-labelledby="why-choose-us-heading"
-      className="relative overflow-hidden bg-[#faf9f6] py-20 sm:py-24"
+      className="relative overflow-hidden bg-[#faf9f6] py-20 lg:py-28"
     >
       {/* Subtle architectural grid on the right half */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[54%]"
+        className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[55%]"
         style={{
           backgroundImage:
             "linear-gradient(to right, rgba(26, 58, 47, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(26, 58, 47, 0.045) 1px, transparent 1px)",
@@ -64,60 +94,115 @@ export function WhyChooseUs() {
         }}
       />
 
+      {/* Ambient warm glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-[#a57c00]/6 blur-3xl"
+      />
+
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Centered Home-Page-Style Section Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-14 lg:mb-16"
+        >
+          <p className="text-sm uppercase tracking-widest text-[#a57c00] font-medium mb-4">
+            Why Choose Us
+          </p>
+          <h2
+            id="why-choose-us-heading"
+            className="font-serif text-4xl md:text-5xl lg:text-6xl text-[#0d3d3d] font-light mb-5 text-balance"
+          >
+            We Create Spaces Where <span className="italic text-[#a57c00]">Dreams</span> Come to Life
+          </h2>
+          <p className="text-base sm:text-lg text-[#4a4a4a] max-w-2xl mx-auto leading-relaxed text-pretty">
+            From modern residences to corporate workplaces across Dhaka,{" "}
+            <span className={notoSerifBengali.className}>
+              আমাদের প্রতিটি design-এ থাকে শৈল্পিক চিন্তা, কার্যকর পরিকল্পনা ও নিখুঁত বাস্তবায়নের প্রতিশ্রুতি।
+            </span>
+          </p>
+        </motion.div>
+
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
-          {/* Left Column: 3-Image Collage + Floating Stat Badge */}
-          <div className="relative mx-auto w-full max-w-[540px] lg:max-w-none">
+          {/* Left Column: Dynamic 3-Image Collage + Floating Stat Badge */}
+          <motion.div
+            initial={{ opacity: 0, x: -24 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.65 }}
+            className="relative mx-auto w-full max-w-[540px] lg:max-w-none"
+          >
             {/* Soft rounded backing frame */}
             <div
               aria-hidden="true"
-              className="absolute -left-4 -top-4 h-[78%] w-[64%] rounded-3xl bg-[#ebe6da]/75"
+              className="absolute -left-4 -top-4 h-[78%] w-[64%] rounded-3xl bg-[#ebe6da]/80"
             />
 
             <div className="relative grid grid-cols-12 gap-3.5 sm:gap-4">
               {/* Primary large image */}
-              <div className="relative col-span-7 aspect-[4/5] overflow-hidden rounded-2xl bg-[#e9e6dd] shadow-md">
+              <div className="group relative col-span-7 aspect-[4/5] overflow-hidden rounded-2xl bg-[#e9e6dd] shadow-md transition-all duration-500 hover:-translate-y-1 hover:shadow-xl">
                 <Image
                   src="/luxury-modern-living-room.png"
                   alt="Modern contemporary living room designed by Aesthetic Interior Studio"
                   fill
                   sizes="(max-width: 1024px) 60vw, 30vw"
-                  className="object-cover object-center transition-transform duration-700 hover:scale-105"
+                  className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
                 />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d3d3d]/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                <span className="pointer-events-none absolute bottom-3 left-3 translate-y-2 rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium text-[#0d3d3d] opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                  Luxury Living
+                </span>
               </div>
 
               {/* Right stacked two smaller images */}
               <div className="col-span-5 flex flex-col gap-3.5 sm:gap-4">
-                <div className="relative aspect-[4/3.6] overflow-hidden rounded-2xl bg-[#e9e6dd] shadow-md">
+                <div className="group relative aspect-[4/3.6] overflow-hidden rounded-2xl bg-[#e9e6dd] shadow-md transition-all duration-500 hover:-translate-y-1 hover:shadow-xl">
                   <Image
                     src="/modern-minimalist-living-room-interior-design-with.jpg"
                     alt="Minimalist residential interior detail in Dhaka"
                     fill
                     sizes="(max-width: 1024px) 38vw, 18vw"
-                    className="object-cover object-center transition-transform duration-700 hover:scale-105"
+                    className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
                   />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d3d3d]/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                  <span className="pointer-events-none absolute bottom-2.5 left-2.5 translate-y-2 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-medium text-[#0d3d3d] opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                    Residential
+                  </span>
                 </div>
-                <div className="relative aspect-[4/3.6] overflow-hidden rounded-2xl bg-[#e9e6dd] shadow-md">
+
+                <div className="group relative aspect-[4/3.6] overflow-hidden rounded-2xl bg-[#e9e6dd] shadow-md transition-all duration-500 hover:-translate-y-1 hover:shadow-xl">
                   <Image
                     src="/modern-commercial-office-interior.jpg"
                     alt="Modern commercial office interior by Aesthetic Interior Studio"
                     fill
                     sizes="(max-width: 1024px) 38vw, 18vw"
-                    className="object-cover object-center transition-transform duration-700 hover:scale-105"
+                    className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
                   />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d3d3d]/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                  <span className="pointer-events-none absolute bottom-2.5 left-2.5 translate-y-2 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-medium text-[#0d3d3d] opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                    Commercial
+                  </span>
                 </div>
               </div>
             </div>
 
-            {/* Floating Stat Card */}
-            <div className="relative z-10 ml-auto -mt-10 mr-2 sm:mr-6 w-fit max-w-[260px] rounded-2xl border border-[#e7e3d9] bg-white px-5 py-4 shadow-[0_18px_40px_-14px_rgba(26,58,47,0.18)]">
+            {/* Floating Stat Card with gentle ambient motion */}
+            <motion.div
+              animate={{ y: [0, -6, 0] }}
+              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+              whileHover={{ scale: 1.03 }}
+              className="relative z-10 ml-auto -mt-10 mr-2 sm:mr-6 w-fit max-w-[270px] rounded-2xl border border-[#e7e3d9] bg-white px-5 py-4 shadow-[0_18px_40px_-14px_rgba(26,58,47,0.2)] transition-shadow hover:border-[#a57c00]/50 hover:shadow-[0_22px_45px_-12px_rgba(165,124,0,0.25)]"
+            >
               <div className="flex items-center gap-3.5">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#a57c00]/15 text-[#a57c00]">
                   <Award className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="font-serif text-2xl sm:text-3xl font-medium leading-none text-[#1a3a2f]">
-                    150+
+                  <p className="font-serif text-2xl sm:text-3xl font-medium leading-none text-[#0d3d3d]">
+                    <AnimatedCounter target={600} />
                   </p>
                   <p className="mt-1 text-xs font-medium text-[#4a4a4a]">
                     Projects Delivered
@@ -127,65 +212,58 @@ export function WhyChooseUs() {
                   </p>
                 </div>
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
-          {/* Right Column: Editorial Header + 2x2 Feature Grid + Trust Row */}
+          {/* Right Column: 2x2 Feature Grid + Trust Row */}
           <div className="flex flex-col">
-            <div className="inline-flex items-center gap-3 mb-4">
-              <span className="h-px w-8 bg-[#a57c00]" aria-hidden="true" />
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#a57c00]">
-                Why Choose Us · কেন আমরাই সেরা
-              </span>
-            </div>
-
-            <h2
-              id="why-choose-us-heading"
-              className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-light leading-[1.15] text-[#1a3a2f] text-balance"
-            >
-              We Create Spaces Where{" "}
-              <span className="text-[#a57c00]">Dreams</span> Come to Life
-            </h2>
-
-            <p className="mt-4 text-[#4a4a4a] leading-relaxed text-pretty max-w-xl">
-              From modern residences to corporate workplaces across Dhaka,{" "}
-              <span className={notoSerifBengali.className}>
-                আমাদের প্রতিটি ডিজাইনে থাকে শৈল্পিক চিন্তা, কার্যকর পরিকল্পনা ও নিখুঁত বাস্তবায়নের প্রতিশ্রুতি।
-              </span>
-            </p>
-
-            {/* 2x2 Feature Cards */}
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {reasons.map((item) => (
-                <article
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              {reasons.map((item, index) => (
+                <motion.article
                   key={item.title}
-                  className="group rounded-2xl border border-[#e7e3d9] bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#a57c00]/40 hover:shadow-md"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.5, delay: index * 0.08 }}
+                  className="group relative overflow-hidden rounded-2xl border-2 border-[#e7e3d9] bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[#a57c00] hover:shadow-[0_20px_40px_-15px_rgba(165,124,0,0.22)]"
                 >
+                  {/* Animated gold top accent line on hover */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-0 h-0.5 w-0 bg-[#a57c00] transition-all duration-500 group-hover:w-full"
+                  />
+
                   <div
-                    className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl ${item.iconBg} ${item.iconColor} transition-transform duration-300 group-hover:scale-105`}
+                    className={`mb-4 flex h-12 w-12 items-center justify-center rounded-xl ${item.iconBg} ${item.iconColor} transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-[#a57c00] group-hover:text-white`}
                   >
                     <item.icon className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <h3 className="font-serif text-lg font-medium text-[#1a3a2f]">
+                  <h3 className="font-serif text-xl font-medium text-[#0d3d3d] transition-colors duration-300 group-hover:text-[#a57c00]">
                     {item.title}
                   </h3>
                   <p
-                    className={`${notoSerifBengali.className} mt-2 text-sm leading-relaxed text-[#5c5c5c]`}
+                    className={`${notoSerifBengali.className} mt-2.5 text-sm leading-relaxed text-[#5c5c5c] transition-colors duration-300 group-hover:text-[#333333]`}
                   >
                     {item.description}
                   </p>
-                </article>
+                </motion.article>
               ))}
             </div>
 
             {/* Bottom Trust Bar */}
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-[#e7e3d9] pt-6">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.5, delay: 0.25 }}
+              className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-[#e7e3d9] pt-6"
+            >
               <div className="flex items-center gap-3">
                 <div className="flex -space-x-2.5">
                   {trustAvatars.map((avatar) => (
                     <div
                       key={avatar.src}
-                      className="relative h-9 w-9 overflow-hidden rounded-full border-2 border-[#faf9f6] bg-[#e9e6dd] ring-1 ring-[#e7e3d9]"
+                      className="relative h-9 w-9 overflow-hidden rounded-full border-2 border-[#faf9f6] bg-[#e9e6dd] ring-1 ring-[#e7e3d9] transition-transform duration-300 hover:-translate-y-0.5 hover:z-10"
                     >
                       <Image
                         src={avatar.src}
@@ -198,7 +276,7 @@ export function WhyChooseUs() {
                   ))}
                 </div>
                 <span className="text-sm text-[#4a4a4a]">
-                  <strong className="font-semibold text-[#1a3a2f]">120+</strong> Happy Clients
+                  <strong className="font-semibold text-[#0d3d3d]">120+</strong> Happy Clients
                 </span>
               </div>
 
@@ -211,10 +289,10 @@ export function WhyChooseUs() {
                   ))}
                 </div>
                 <span className="text-sm text-[#4a4a4a]">
-                  <strong className="font-semibold text-[#1a3a2f]">4.9/5</strong> Rating
+                  <strong className="font-semibold text-[#0d3d3d]">4.9/5</strong> Rating
                 </span>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>
