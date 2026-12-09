@@ -80,18 +80,14 @@ function AnimatedCounter({ target }: { target: number }) {
   return <span ref={ref}>{count}+</span>
 }
 
-function SelfDrawingArchitecturalGrid() {
-  const gridRef = useRef<HTMLDivElement>(null)
-  const isInView = useInView(gridRef, { once: true, amount: 0.05 })
-
+function SelfDrawingArchitecturalGrid({ active }: { active: boolean }) {
   return (
     <div
-      ref={gridRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[56%]"
+      className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[58%]"
       style={{
-        maskImage: "linear-gradient(to left, black 68%, transparent 100%)",
-        WebkitMaskImage: "linear-gradient(to left, black 68%, transparent 100%)",
+        maskImage: "linear-gradient(to left, black 70%, transparent 100%)",
+        WebkitMaskImage: "linear-gradient(to left, black 70%, transparent 100%)",
       }}
     >
       <svg
@@ -101,33 +97,39 @@ function SelfDrawingArchitecturalGrid() {
         className="h-full w-full"
       >
         {GRID_VERTICAL_LINES.map((x, idx) => {
-          const delay = (idx / GRID_VERTICAL_LINES.length) * 3.0
+          const delay = ((idx / GRID_VERTICAL_LINES.length) * 2.6).toFixed(2)
           return (
-            <motion.path
+            <path
               key={`v-${x}`}
               d={`M ${x} 0 V 720`}
+              pathLength={1}
               stroke="#1a3a2f"
-              strokeOpacity="0.14"
+              strokeOpacity="0.18"
               strokeWidth="1"
-              initial={{ pathLength: 0, opacity: 0 }}
-              animate={isInView ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
-              transition={{ duration: 1.9, delay, ease: "easeInOut" }}
+              style={{
+                strokeDasharray: 1,
+                strokeDashoffset: active ? 0 : 1,
+                transition: `stroke-dashoffset 2.4s cubic-bezier(0.22, 1, 0.36, 1) ${delay}s`,
+              }}
             />
           )
         })}
 
         {GRID_HORIZONTAL_LINES.map((y, idx) => {
-          const delay = 0.2 + (idx / GRID_HORIZONTAL_LINES.length) * 3.0
+          const delay = (0.3 + (idx / GRID_HORIZONTAL_LINES.length) * 2.5).toFixed(2)
           return (
-            <motion.path
+            <path
               key={`h-${y}`}
               d={`M 0 ${y} H 720`}
+              pathLength={1}
               stroke="#1a3a2f"
-              strokeOpacity="0.14"
+              strokeOpacity="0.18"
               strokeWidth="1"
-              initial={{ pathLength: 0, opacity: 0 }}
-              animate={isInView ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
-              transition={{ duration: 1.8, delay, ease: "easeInOut" }}
+              style={{
+                strokeDasharray: 1,
+                strokeDashoffset: active ? 0 : 1,
+                transition: `stroke-dashoffset 2.2s cubic-bezier(0.22, 1, 0.36, 1) ${delay}s`,
+              }}
             />
           )
         })}
@@ -179,14 +181,18 @@ function RotatingClientAvatars() {
 }
 
 export function WhyChooseUs() {
+  const sectionRef = useRef<HTMLElement>(null)
+  const isSectionInView = useInView(sectionRef, { once: true, amount: 0.1 })
+
   return (
     <section
+      ref={sectionRef}
       id="why-choose-us"
       aria-labelledby="why-choose-us-heading"
       className="relative overflow-hidden bg-[#faf9f6] py-20 lg:py-28"
     >
       {/* Self-drawing architectural grid (completes in 5s) */}
-      <SelfDrawingArchitecturalGrid />
+      <SelfDrawingArchitecturalGrid active={isSectionInView} />
 
       {/* Ambient warm glow */}
       <div
