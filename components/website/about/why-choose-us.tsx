@@ -82,7 +82,7 @@ function AnimatedCounter({ target }: { target: number }) {
 
 function SelfDrawingArchitecturalGrid() {
   const gridRef = useRef<HTMLDivElement>(null)
-  const isInView = useInView(gridRef, { once: true, amount: 0.15 })
+  const isInView = useInView(gridRef, { once: true, amount: 0.05 })
 
   return (
     <div
@@ -90,8 +90,8 @@ function SelfDrawingArchitecturalGrid() {
       aria-hidden="true"
       className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[56%]"
       style={{
-        maskImage: "linear-gradient(to left, black 62%, transparent 100%)",
-        WebkitMaskImage: "linear-gradient(to left, black 62%, transparent 100%)",
+        maskImage: "linear-gradient(to left, black 68%, transparent 100%)",
+        WebkitMaskImage: "linear-gradient(to left, black 68%, transparent 100%)",
       }}
     >
       <svg
@@ -101,39 +101,33 @@ function SelfDrawingArchitecturalGrid() {
         className="h-full w-full"
       >
         {GRID_VERTICAL_LINES.map((x, idx) => {
-          const delay = (idx / GRID_VERTICAL_LINES.length) * 2.5
+          const delay = (idx / GRID_VERTICAL_LINES.length) * 3.0
           return (
-            <motion.line
+            <motion.path
               key={`v-${x}`}
-              x1={x}
-              y1={0}
-              x2={x}
-              y2={720}
+              d={`M ${x} 0 V 720`}
               stroke="#1a3a2f"
-              strokeOpacity="0.06"
+              strokeOpacity="0.14"
               strokeWidth="1"
               initial={{ pathLength: 0, opacity: 0 }}
               animate={isInView ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
-              transition={{ duration: 2.5, delay, ease: "easeInOut" }}
+              transition={{ duration: 1.9, delay, ease: "easeInOut" }}
             />
           )
         })}
 
         {GRID_HORIZONTAL_LINES.map((y, idx) => {
-          const delay = 0.25 + (idx / GRID_HORIZONTAL_LINES.length) * 2.5
+          const delay = 0.2 + (idx / GRID_HORIZONTAL_LINES.length) * 3.0
           return (
-            <motion.line
+            <motion.path
               key={`h-${y}`}
-              x1={0}
-              y1={y}
-              x2={720}
-              y2={y}
+              d={`M 0 ${y} H 720`}
               stroke="#1a3a2f"
-              strokeOpacity="0.06"
+              strokeOpacity="0.14"
               strokeWidth="1"
               initial={{ pathLength: 0, opacity: 0 }}
               animate={isInView ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
-              transition={{ duration: 2.25, delay, ease: "easeInOut" }}
+              transition={{ duration: 1.8, delay, ease: "easeInOut" }}
             />
           )
         })}
