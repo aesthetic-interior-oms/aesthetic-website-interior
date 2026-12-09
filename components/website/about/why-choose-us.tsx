@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
-import { motion, useInView } from "framer-motion"
+import { AnimatePresence, motion, useInView } from "framer-motion"
 import { Award, Clock, Compass, Handshake, Leaf, Star } from "lucide-react"
 import { notoSerifBengali } from "@/lib/fonts"
 
@@ -41,12 +41,18 @@ const reasons = [
   },
 ]
 
-const trustAvatars = [
-  { src: "/user/User1.jpg", alt: "Client & studio partner 1" },
-  { src: "/user/User2.jpg", alt: "Client & studio partner 2" },
-  { src: "/user/User3.jpg", alt: "Client & studio partner 3" },
-  { src: "/user/User4.jpg", alt: "Client & studio partner 4" },
+const trustAvatarPool = [
+  { src: "/user/User1.jpg", alt: "Happy client 1" },
+  { src: "/user/User2.jpg", alt: "Happy client 2" },
+  { src: "/user/User3.jpg", alt: "Happy client 3" },
+  { src: "/user/User4.jpg", alt: "Happy client 4" },
+  { src: "/user/User5.jpeg", alt: "Happy client 5" },
+  { src: "/user/User6.jpeg", alt: "Happy client 6" },
+  { src: "/user/User7.jpeg", alt: "Happy client 7" },
 ]
+
+const GRID_VERTICAL_LINES = Array.from({ length: 13 }, (_, i) => i * 60)
+const GRID_HORIZONTAL_LINES = Array.from({ length: 13 }, (_, i) => i * 60)
 
 function AnimatedCounter({ target }: { target: number }) {
   const ref = useRef<HTMLSpanElement>(null)
@@ -74,6 +80,110 @@ function AnimatedCounter({ target }: { target: number }) {
   return <span ref={ref}>{count}+</span>
 }
 
+function SelfDrawingArchitecturalGrid() {
+  const gridRef = useRef<HTMLDivElement>(null)
+  const isInView = useInView(gridRef, { once: true, amount: 0.15 })
+
+  return (
+    <div
+      ref={gridRef}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[56%]"
+      style={{
+        maskImage: "linear-gradient(to left, black 62%, transparent 100%)",
+        WebkitMaskImage: "linear-gradient(to left, black 62%, transparent 100%)",
+      }}
+    >
+      <svg
+        viewBox="0 0 720 720"
+        fill="none"
+        preserveAspectRatio="xMidYMid slice"
+        className="h-full w-full"
+      >
+        {GRID_VERTICAL_LINES.map((x, idx) => {
+          const delay = (idx / GRID_VERTICAL_LINES.length) * 2.5
+          return (
+            <motion.line
+              key={`v-${x}`}
+              x1={x}
+              y1={0}
+              x2={x}
+              y2={720}
+              stroke="#1a3a2f"
+              strokeOpacity="0.06"
+              strokeWidth="1"
+              initial={{ pathLength: 0, opacity: 0 }}
+              animate={isInView ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
+              transition={{ duration: 2.5, delay, ease: "easeInOut" }}
+            />
+          )
+        })}
+
+        {GRID_HORIZONTAL_LINES.map((y, idx) => {
+          const delay = 0.25 + (idx / GRID_HORIZONTAL_LINES.length) * 2.5
+          return (
+            <motion.line
+              key={`h-${y}`}
+              x1={0}
+              y1={y}
+              x2={720}
+              y2={y}
+              stroke="#1a3a2f"
+              strokeOpacity="0.06"
+              strokeWidth="1"
+              initial={{ pathLength: 0, opacity: 0 }}
+              animate={isInView ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
+              transition={{ duration: 2.25, delay, ease: "easeInOut" }}
+            />
+          )
+        })}
+      </svg>
+    </div>
+  )
+}
+
+function RotatingClientAvatars() {
+  const [startIndex, setStartIndex] = useState(0)
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setStartIndex((prev) => (prev + 1) % trustAvatarPool.length)
+    }, 1000)
+    return () => clearInterval(interval)
+  }, [])
+
+  const visibleAvatars = Array.from({ length: 4 }, (_, offset) => {
+    const idx = (startIndex + offset) % trustAvatarPool.length
+    return trustAvatarPool[idx]
+  })
+
+  return (
+    <div className="flex -space-x-2.5 min-w-[112px]">
+      <AnimatePresence mode="popLayout" initial={false}>
+        {visibleAvatars.map((avatar) => (
+          <motion.div
+            key={avatar.src}
+            layout
+            initial={{ opacity: 0, scale: 0.55, x: 10 }}
+            animate={{ opacity: 1, scale: 1, x: 0 }}
+            exit={{ opacity: 0, scale: 0.55, x: -10 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="relative h-9 w-9 overflow-hidden rounded-full border-2 border-[#faf9f6] bg-[#e9e6dd] ring-1 ring-[#e7e3d9]"
+          >
+            <Image
+              src={avatar.src}
+              alt={avatar.alt}
+              fill
+              sizes="36px"
+              className="object-cover object-top"
+            />
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </div>
+  )
+}
+
 export function WhyChooseUs() {
   return (
     <section
@@ -81,18 +191,8 @@ export function WhyChooseUs() {
       aria-labelledby="why-choose-us-heading"
       className="relative overflow-hidden bg-[#faf9f6] py-20 lg:py-28"
     >
-      {/* Subtle architectural grid on the right half */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[55%]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(26, 58, 47, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(26, 58, 47, 0.045) 1px, transparent 1px)",
-          backgroundSize: "52px 52px",
-          maskImage: "linear-gradient(to left, black 65%, transparent 100%)",
-          WebkitMaskImage: "linear-gradient(to left, black 65%, transparent 100%)",
-        }}
-      />
+      {/* Self-drawing architectural grid (completes in 5s) */}
+      <SelfDrawingArchitecturalGrid />
 
       {/* Ambient warm glow */}
       <div
@@ -127,7 +227,7 @@ export function WhyChooseUs() {
         </motion.div>
 
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
-          {/* Left Column: Dynamic 3-Image Collage + Floating Stat Badge */}
+          {/* Left Column: Dynamic 3-Image Collage + Scaling Stat Badge */}
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -189,11 +289,10 @@ export function WhyChooseUs() {
               </div>
             </div>
 
-            {/* Floating Stat Card with gentle ambient motion */}
+            {/* Floating Stat Card with continuous scale in/out animation */}
             <motion.div
-              animate={{ y: [0, -6, 0] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-              whileHover={{ scale: 1.03 }}
+              animate={{ scale: [1, 1.055, 1] }}
+              transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
               className="relative z-10 ml-auto -mt-10 mr-2 sm:mr-6 w-fit max-w-[270px] rounded-2xl border border-[#e7e3d9] bg-white px-5 py-4 shadow-[0_18px_40px_-14px_rgba(26,58,47,0.2)] transition-shadow hover:border-[#a57c00]/50 hover:shadow-[0_22px_45px_-12px_rgba(165,124,0,0.25)]"
             >
               <div className="flex items-center gap-3.5">
@@ -205,7 +304,7 @@ export function WhyChooseUs() {
                     <AnimatedCounter target={600} />
                   </p>
                   <p className="mt-1 text-xs font-medium text-[#4a4a4a]">
-                    Projects Delivered
+                    Projects Handed Over
                   </p>
                   <p className={`${notoSerifBengali.className} text-[11px] text-[#6a6a6a]`}>
                     সফল প্রজেক্ট সম্পন্ন
@@ -259,22 +358,7 @@ export function WhyChooseUs() {
               className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-[#e7e3d9] pt-6"
             >
               <div className="flex items-center gap-3">
-                <div className="flex -space-x-2.5">
-                  {trustAvatars.map((avatar) => (
-                    <div
-                      key={avatar.src}
-                      className="relative h-9 w-9 overflow-hidden rounded-full border-2 border-[#faf9f6] bg-[#e9e6dd] ring-1 ring-[#e7e3d9] transition-transform duration-300 hover:-translate-y-0.5 hover:z-10"
-                    >
-                      <Image
-                        src={avatar.src}
-                        alt={avatar.alt}
-                        fill
-                        sizes="36px"
-                        className="object-cover object-top"
-                      />
-                    </div>
-                  ))}
-                </div>
+                <RotatingClientAvatars />
                 <span className="text-sm text-[#4a4a4a]">
                   <strong className="font-semibold text-[#0d3d3d]">120+</strong> Happy Clients
                 </span>
