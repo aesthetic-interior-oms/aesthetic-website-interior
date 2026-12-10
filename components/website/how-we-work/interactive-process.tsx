@@ -133,9 +133,9 @@ export function InteractiveProcess({ stages }: InteractiveProcessProps) {
                     ref={(el) => {
                         sectionRefs.current[index] = el
                     }}
-                    className={`py-20 md:py-32 overflow-hidden ${index % 2 === 0 ? "bg-white" : "bg-[#f8f6f2]"}`}
+                    className={`py-20 md:py-24 overflow-hidden ${index === 0 ? "bg-[#f4f4fa]" : index % 2 === 0 ? "bg-white" : "bg-[#f8f6f2]"}`}
                 >
-                    <div className="container mx-auto px-6 lg:px-16">
+                    {index === 0 ? <PlanningStage /> : <div className="container mx-auto px-6 lg:px-16">
                         <div className={`grid lg:grid-cols-2 gap-12 lg:gap-20 items-center`}>
                             {/* Content Side */}
                             <div
@@ -181,9 +181,64 @@ export function InteractiveProcess({ stages }: InteractiveProcessProps) {
                                 <ImageCard stage={stage} />
                             </div>
                         </div>
-                    </div>
+                    </div>}
                 </section>
             ))}
+        </div>
+    )
+}
+
+const planningItems = [
+    { lines: ["Define", "Requirements"], x: 18, y: 24 },
+    { lines: ["Analyze the Project", "Gantt Chart"], x: 50, y: 19 },
+    { lines: ["Create a Content", "Hierarchy"], x: 82, y: 24 },
+    { lines: ["Gain the Necessary", "Login Credentials"], x: 18, y: 57 },
+    { lines: ["Determine", "Additional Software"], x: 51, y: 53 },
+    { lines: ["Determine Additional", "Resources"], x: 83, y: 65 },
+    { lines: ["Organize, Filter,", "and Refine"], x: 52, y: 83 },
+    { lines: ["Create User", "Profiles"], x: 19, y: 91 },
+]
+
+function PlanningStage() {
+    return (
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="mb-10 text-center md:mb-14">
+                <p className="mb-2 font-sans text-xs font-semibold uppercase tracking-[0.28em] text-[#ff2daf]">Step 01 · Design Creation</p>
+                <h2 className="font-sans text-4xl font-bold tracking-tight text-[#5545a8] sm:text-5xl">PLANNING</h2>
+            </div>
+
+            <div className="relative hidden aspect-[1.48] w-full md:block">
+                <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1000 675" fill="none" aria-hidden="true" preserveAspectRatio="none">
+                    <path d="M70 115 C145 70 225 45 270 75 C320 110 350 220 450 240 C545 260 585 225 630 155 C690 55 755 35 835 65 C930 100 950 190 900 250 C855 305 770 285 710 345 C635 420 650 500 730 535 C810 570 910 555 905 490 C900 420 805 350 710 310 C600 265 490 255 420 320 C350 385 330 495 245 530 C160 565 75 525 80 450 C85 380 140 340 220 350 C335 365 455 420 535 500 C600 565 640 625 590 650 C535 685 440 635 390 585 C335 530 300 465 235 455 C155 445 100 500 120 570 C135 620 175 655 210 680" stroke="#dddde8" strokeWidth="2" transform="translate(5 7)" />
+                    <path d="M70 115 C145 70 225 45 270 75 C320 110 350 220 450 240 C545 260 585 225 630 155 C690 55 755 35 835 65 C930 100 950 190 900 250 C855 305 770 285 710 345 C635 420 650 500 730 535 C810 570 910 555 905 490 C900 420 805 350 710 310 C600 265 490 255 420 320 C350 385 330 495 245 530 C160 565 75 525 80 450 C85 380 140 340 220 350 C335 365 455 420 535 500 C600 565 640 625 590 650 C535 685 440 635 390 585 C335 530 300 465 235 455 C155 445 100 500 120 570 C135 620 175 655 210 680" stroke="#ff2daf" strokeWidth="2.2" />
+                </svg>
+
+                {planningItems.map((item, i) => (
+                    <div
+                        key={item.lines.join(" ")}
+                        className={`absolute z-10 flex min-h-[112px] w-[25%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[42%_58%_55%_45%/48%_42%_58%_52%] bg-white/90 px-4 text-center font-sans text-[clamp(13px,1.45vw,20px)] leading-tight text-[#5545a8] shadow-[0_10px_35px_rgba(80,70,145,0.035)] transition-transform duration-300 hover:scale-[1.04] ${i === 4 || i === 6 ? "min-h-[125px]" : ""}`}
+                        style={{ left: `${item.x}%`, top: `${item.y}%` }}
+                    >
+                        <span>{item.lines[0]}<br /><strong className="font-bold">{item.lines[1]}</strong></span>
+                    </div>
+                ))}
+
+                <div className="absolute bottom-1 right-[7%] z-20 flex h-28 w-40 items-center justify-center rounded border border-[#5545a8]/50 bg-[#5545a8]/[0.04]">
+                    <div className="relative flex h-16 w-16 items-center justify-center rounded-full border-[18px] border-[#5545a8] border-r-[#e6e4f1]">
+                        <span className="absolute -right-5 -top-7 h-5 w-5 rounded-full bg-[#ff2daf]" />
+                    </div>
+                    <span className="absolute -top-5 left-5 h-3 w-3 rounded-full bg-[#5545a8]" />
+                    <span className="absolute -top-8 left-12 h-3 w-3 rounded-full bg-[#ff2daf]" />
+                </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2 md:hidden">
+                {planningItems.map((item, i) => (
+                    <div key={item.lines.join(" ")} className="flex min-h-24 items-center justify-center rounded-[32px] bg-white px-5 py-4 text-center font-sans text-base leading-snug text-[#5545a8] shadow-sm">
+                        <span>{item.lines[0]}<br /><strong className="font-bold">{item.lines[1]}</strong></span>
+                    </div>
+                ))}
+            </div>
         </div>
     )
 }
