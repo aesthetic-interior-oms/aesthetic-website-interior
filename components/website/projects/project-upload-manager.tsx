@@ -46,6 +46,41 @@ function slugify(value: string): string {
     .replace(/^-|-$/g, "")
 }
 
+function resizeImageToDataUrl(file: File, maxSize = 1400, quality = 0.82): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onerror = () => reject(new Error("Failed to read file"))
+    reader.onload = () => {
+      const img = new window.Image()
+      img.onerror = () => reject(new Error("Invalid image file"))
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height))
+        const width = Math.max(1, Math.round(img.width * scale))
+        const height = Math.max(1, Math.round(img.height * scale))
+
+        const canvas = document.createElement("canvas")
+        canvas.width = width
+        canvas.height = height
+        const ctx = canvas.getContext("2d")
+        if (!ctx) {
+          reject(new Error("Canvas not supported"))
+          return
+        }
+        ctx.drawImage(img, 0, 0, width, height)
+
+        const webp = canvas.toDataURL("image/webp", quality)
+        if (webp.startsWith("data:image/webp")) {
+          resolve(webp)
+        } else {
+          resolve(canvas.toDataURL("image/jpeg", quality))
+        }
+      }
+      img.src = String(reader.result)
+    }
+    reader.readAsDataURL(file)
+  })
+}
+
 async function uploadToVercelBlob(file: File, folder: string): Promise<string> {
   const formData = new FormData()
   formData.append("file", file)
@@ -56,8 +91,11 @@ async function uploadToVercelBlob(file: File, folder: string): Promise<string> {
     body: formData,
   })
   const json = await res.json()
+  if (res.status === 503 && json.code === "BLOB_NOT_CONFIGURED") {
+    return resizeImageToDataUrl(file, folder.includes("cad") ? 1800 : 1400, 0.82)
+  }
   if (!res.ok || !json.success || !json.url) {
-    throw new Error(json.error || "Failed to upload image to Vercel Blob")
+    throw new Error(json.error || "Failed to upload image")
   }
   return json.url as string
 }

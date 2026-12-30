@@ -13,10 +13,11 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: false,
+        code: "BLOB_NOT_CONFIGURED",
         error:
           "BLOB_READ_WRITE_TOKEN is not configured. Add a Vercel Blob store to your project or set BLOB_READ_WRITE_TOKEN in your environment variables.",
       },
-      { status: 500 }
+      { status: 503 }
     )
   }
 
