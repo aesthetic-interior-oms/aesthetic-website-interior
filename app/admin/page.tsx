@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { isAdminAuthenticated } from "@/lib/admin-auth"
 import { getWebsiteTeamMembers } from "@/lib/website-team"
+import { getWebsiteProjects } from "@/lib/website-projects"
 import { AdminDashboard } from "@/components/website/admin/admin-dashboard"
 import { AdminLoginForm } from "@/components/website/admin/admin-login-form"
 
@@ -26,11 +27,14 @@ export default async function AdminPage() {
     )
   }
 
-  const members = await getWebsiteTeamMembers({ includeDrafts: true })
+  const [members, projects] = await Promise.all([
+    getWebsiteTeamMembers({ includeDrafts: true }),
+    getWebsiteProjects({ includeDrafts: true }),
+  ])
 
   return (
     <main className="min-h-screen bg-[#faf9f6] pb-16">
-      <AdminDashboard initialMembers={members} />
+      <AdminDashboard initialMembers={members} initialProjects={projects} />
     </main>
   )
 }
