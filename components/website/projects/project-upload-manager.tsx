@@ -29,6 +29,7 @@ import type {
   WebsiteProject,
 } from "@/lib/website-projects"
 import type { WebsiteTeamMember } from "@/lib/website-team"
+import { uploadImageToBlob } from "@/lib/blob-upload"
 import { Button } from "@/components/ui/button"
 
 interface ProjectUploadManagerProps {
@@ -44,60 +45,6 @@ function slugify(value: string): string {
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "")
-}
-
-function resizeImageToDataUrl(file: File, maxSize = 1400, quality = 0.82): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onerror = () => reject(new Error("Failed to read file"))
-    reader.onload = () => {
-      const img = new window.Image()
-      img.onerror = () => reject(new Error("Invalid image file"))
-      img.onload = () => {
-        const scale = Math.min(1, maxSize / Math.max(img.width, img.height))
-        const width = Math.max(1, Math.round(img.width * scale))
-        const height = Math.max(1, Math.round(img.height * scale))
-
-        const canvas = document.createElement("canvas")
-        canvas.width = width
-        canvas.height = height
-        const ctx = canvas.getContext("2d")
-        if (!ctx) {
-          reject(new Error("Canvas not supported"))
-          return
-        }
-        ctx.drawImage(img, 0, 0, width, height)
-
-        const webp = canvas.toDataURL("image/webp", quality)
-        if (webp.startsWith("data:image/webp")) {
-          resolve(webp)
-        } else {
-          resolve(canvas.toDataURL("image/jpeg", quality))
-        }
-      }
-      img.src = String(reader.result)
-    }
-    reader.readAsDataURL(file)
-  })
-}
-
-async function uploadToVercelBlob(file: File, folder: string): Promise<string> {
-  const formData = new FormData()
-  formData.append("file", file)
-  formData.append("folder", folder)
-
-  const res = await fetch("/api/upload", {
-    method: "POST",
-    body: formData,
-  })
-  const json = await res.json()
-  if (res.status === 503 && json.code === "BLOB_NOT_CONFIGURED") {
-    return resizeImageToDataUrl(file, folder.includes("cad") ? 1800 : 1400, 0.82)
-  }
-  if (!res.ok || !json.success || !json.url) {
-    throw new Error(json.error || "Failed to upload image")
-  }
-  return json.url as string
 }
 
 export function ProjectUploadManager({
@@ -213,7 +160,7 @@ export function ProjectUploadManager({
     }
     setIsUploadingBanner(true)
     try {
-      const url = await uploadToVercelBlob(file, "projects/banners")
+      const url = await uploadImageToBlob(file, "projects/banners")
       setBannerImage(url)
       toast.success("Banner uploaded to Vercel Blob")
     } catch (err) {
@@ -235,7 +182,7 @@ export function ProjectUploadManager({
     setIsUploadingPhotos(true)
     try {
       const uploadedUrls = await Promise.all(
-        files.map((file) => uploadToVercelBlob(file, "projects/photos"))
+        files.map((file) => uploadImageToBlob(file, "projects/photos"))
       )
       setImages((prev) => [...prev, ...uploadedUrls])
       toast.success(`Uploaded ${uploadedUrls.length} photo(s) to Vercel Blob`)
@@ -259,7 +206,7 @@ export function ProjectUploadManager({
     try {
       const uploaded = await Promise.all(
         files.map(async (file) => {
-          const url = await uploadToVercelBlob(file, "projects/cad")
+          const url = await uploadImageToBlob(file, "projects/cad")
           const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]+/g, " ")
           return { url, title: cleanName }
         })

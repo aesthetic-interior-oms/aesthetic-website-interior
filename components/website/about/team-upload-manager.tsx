@@ -18,45 +18,11 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 import type { WebsiteTeamMember } from "@/lib/website-team"
+import { uploadImageToBlob } from "@/lib/blob-upload"
 import { Button } from "@/components/ui/button"
 
 interface TeamUploadManagerProps {
   initialMembers: WebsiteTeamMember[]
-}
-
-function resizeImageToDataUrl(file: File, maxSize = 600, quality = 0.85): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onerror = () => reject(new Error("Failed to read file"))
-    reader.onload = () => {
-      const img = new window.Image()
-      img.onerror = () => reject(new Error("Invalid image file"))
-      img.onload = () => {
-        const scale = Math.min(1, maxSize / Math.max(img.width, img.height))
-        const width = Math.max(1, Math.round(img.width * scale))
-        const height = Math.max(1, Math.round(img.height * scale))
-
-        const canvas = document.createElement("canvas")
-        canvas.width = width
-        canvas.height = height
-        const ctx = canvas.getContext("2d")
-        if (!ctx) {
-          reject(new Error("Canvas not supported"))
-          return
-        }
-        ctx.drawImage(img, 0, 0, width, height)
-
-        const webp = canvas.toDataURL("image/webp", quality)
-        if (webp.startsWith("data:image/webp")) {
-          resolve(webp)
-        } else {
-          resolve(canvas.toDataURL("image/jpeg", quality))
-        }
-      }
-      img.src = String(reader.result)
-    }
-    reader.readAsDataURL(file)
-  })
 }
 
 export function TeamUploadManager({ initialMembers }: TeamUploadManagerProps) {
@@ -94,13 +60,14 @@ export function TeamUploadManager({ initialMembers }: TeamUploadManagerProps) {
     }
     setIsProcessingImage(true)
     try {
-      const dataUrl = await resizeImageToDataUrl(file)
-      setImage(dataUrl)
-      toast.success("Photo ready for upload")
-    } catch {
-      toast.error("Could not process image. Try another file.")
+      const url = await uploadImageToBlob(file, "team")
+      setImage(url)
+      toast.success("Photo uploaded to Vercel Blob")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not upload image. Try another file.")
     } finally {
       setIsProcessingImage(false)
+      if (fileInputRef.current) fileInputRef.current.value = ""
     }
   }
 
